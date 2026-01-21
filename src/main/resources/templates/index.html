@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des Produits</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      color: #2c3e50;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .sakura-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      overflow: hidden;
+      display: none;
+    }
+
+    .sakura-container.active {
+      display: block;
+    }
+
+    .sakura {
+      position: absolute;
+      top: -50px;
+      animation: fall linear forwards;
+    }
+
+    .sakura::before {
+      content: '';
+      display: block;
+      width: 15px;
+      height: 15px;
+      background: linear-gradient(135deg, #ffb7c5 0%, #ff69b4 50%, #ffb7c5 100%);
+      border-radius: 50% 0 50% 50%;
+      transform: rotate(45deg);
+      box-shadow: 0 2px 5px rgba(255, 105, 180, 0.3);
+    }
+
+    .sakura:nth-child(odd)::before {
+      width: 12px;
+      height: 12px;
+      background: linear-gradient(135deg, #ffc0cb 0%, #ff85a2 50%, #ffc0cb 100%);
+    }
+
+    .sakura:nth-child(3n)::before {
+      width: 10px;
+      height: 10px;
+      background: linear-gradient(135deg, #ffe4e9 0%, #ffb7c5 50%, #ffe4e9 100%);
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 1;
+      }
+      25% {
+        transform: translateY(25vh) rotate(90deg) translateX(20px);
+      }
+      50% {
+        transform: translateY(50vh) rotate(180deg) translateX(-20px);
+      }
+      75% {
+        transform: translateY(75vh) rotate(270deg) translateX(15px);
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg) translateX(-10px);
+        opacity: 0.3;
+      }
+    }
+
+    .btn-sakura {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #ffb7c5 0%, #ff69b4 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+      z-index: 1001;
+    }
+
+    .btn-sakura:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 105, 180, 0.5);
+    }
+
+    .btn-sakura.active {
+      background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+      box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+      padding: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 3px solid #4a6741;
+    }
+
+    .search-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 30px;
+      padding: 25px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      border: 1px solid #e9ecef;
+    }
+
+    .search-form input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      background: #ffffff;
+    }
+
+    .search-form input[type="text"]:focus {
+      outline: none;
+      border-color: #4a6741;
+      box-shadow: 0 0 0 3px rgba(74, 103, 65, 0.1);
+    }
+
+    .search-form select {
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .search-form select:focus {
+      outline: none;
+      border-color: #4a6741;
+    }
+
+    .search-form button {
+      padding: 12px 28px;
+      background: #4a6741;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .search-form button:hover {
+      background: #3d5636;
+      transform: translateY(-1px);
+    }
+
+    .search-form a {
+      padding: 12px 20px;
+      color: #6c757d;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.3s ease;
+    }
+
+    .search-form a:hover {
+      color: #4a6741;
+    }
+
+    .btn-add {
+      display: inline-block;
+      padding: 14px 28px;
+      background: linear-gradient(135deg, #4a6741 0%, #5a7d50 100%);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      margin-bottom: 25px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(74, 103, 65, 0.3);
+    }
+
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(74, 103, 65, 0.4);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    thead {
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    }
+
+    thead th {
+      padding: 18px 15px;
+      text-align: left;
+      color: #ffffff;
+      font-weight: 500;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    thead th a {
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.3s ease;
+    }
+
+    thead th a:hover {
+      opacity: 0.85;
+    }
+
+    thead th a span {
+      font-size: 0.75rem;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+      background: #f8fdf7;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody td {
+      padding: 16px 15px;
+      font-size: 0.95rem;
+      color: #444;
+    }
+
+    tbody td:first-child {
+      font-weight: 600;
+      color: #6c757d;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-modifier {
+      padding: 8px 16px;
+      background: #f0f7ee;
+      color: #4a6741;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid #4a6741;
+    }
+
+    .btn-modifier:hover {
+      background: #4a6741;
+      color: #ffffff;
+    }
+
+    .btn-supprimer {
+      padding: 8px 16px;
+      background: #fef2f2;
+      color: #dc3545;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid #dc3545;
+    }
+
+    .btn-supprimer:hover {
+      background: #dc3545;
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .search-form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-form input[type="text"] {
+        min-width: 100%;
+      }
+
+      thead th, tbody td {
+        padding: 12px 10px;
+        font-size: 0.85rem;
+      }
+
+      .actions {
+        flex-direction: column;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="sakura-container" id="sakuraContainer"></div>
+<button class="btn-sakura" id="btnSakura" onclick="toggleSakura()">Sakura</button>
+
+<div class="container">
+  <h1>Liste des Thes</h1>
+
+  <form class="search-form" th:action="@{/produits/}" method="get">
+    <input type="text" name="nom" placeholder="Rechercher par nom..."
+           th:value="${nomRecherche}"/>
+
+    <select name="typeThe">
+      <option value="">-- Tous les types --</option>
+      <option value="Vert" th:selected="${typeRecherche == 'Vert'}">Vert</option>
+      <option value="Noir" th:selected="${typeRecherche == 'Noir'}">Noir</option>
+      <option value="Blanc" th:selected="${typeRecherche == 'Blanc'}">Blanc</option>
+    </select>
+
+    <button type="submit">Rechercher</button>
+    <a th:href="@{/produits/}">Reinitialiser</a>
+  </form>
+
+  <a th:href="@{/produits/nouveau}" class="btn-add">Ajouter un the</a>
+
+  <div class="table-container">
+    <table>
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>
+          <a th:href="@{/produits/(nom=${nomRecherche}, typeThe=${typeRecherche}, tri=${triActuel == 'nom_asc' ? 'nom_desc' : 'nom_asc'})}">
+            Nom <span th:if="${triActuel == 'nom_asc'}">&#9650;</span><span th:if="${triActuel == 'nom_desc'}">&#9660;</span>
+          </a>
+        </th>
+        <th>Description</th>
+        <th>Type</th>
+        <th>Origine</th>
+        <th>
+          <a th:href="@{/produits/(nom=${nomRecherche}, typeThe=${typeRecherche}, tri=${triActuel == 'prix_asc' ? 'prix_desc' : 'prix_asc'})}">
+            Prix <span th:if="${triActuel == 'prix_asc'}">&#9650;</span><span th:if="${triActuel == 'prix_desc'}">&#9660;</span>
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/produits/(nom=${nomRecherche}, typeThe=${typeRecherche}, tri=${triActuel == 'quantite_asc' ? 'quantite_desc' : 'quantite_asc'})}">
+            Quantite <span th:if="${triActuel == 'quantite_asc'}">&#9650;</span><span th:if="${triActuel == 'quantite_desc'}">&#9660;</span>
+          </a>
+        </th>
+        <th>Date reception</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="produit : ${produits}">
+        <td th:text="${produit.id}"></td>
+        <td th:text="${produit.nom}"></td>
+        <td th:text="${produit.description}"></td>
+        <td th:text="${produit.typeThe}"></td>
+        <td th:text="${produit.origine}"></td>
+        <td th:text="${produit.prix}"></td>
+        <td th:text="${produit.quantiteStock}"></td>
+        <td th:text="${produit.dateReception}"></td>
+        <td class="actions">
+          <a th:href="@{/produits/modifier/{id}(id=${produit.id})}" class="btn-modifier">Modifier</a>
+          <a th:href="@{/produits/supprimer/{id}(id=${produit.id})}"
+             class="btn-supprimer"
+             onclick="return confirmerSuppression()">Supprimer</a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function confirmerSuppression() {
+    return confirm('Etes-vous sur de vouloir supprimer ce produit ?');
+  }
+
+  let sakuraActive = false;
+  let sakuraInterval = null;
+
+  function toggleSakura() {
+    const container = document.getElementById('sakuraContainer');
+    const btn = document.getElementById('btnSakura');
+
+    sakuraActive = !sakuraActive;
+
+    if (sakuraActive) {
+      container.classList.add('active');
+      btn.classList.add('active');
+      btn.textContent = 'Arreter';
+      startSakura();
+    } else {
+      container.classList.remove('active');
+      btn.classList.remove('active');
+      btn.textContent = 'Sakura';
+      stopSakura();
+    }
+  }
+
+  function startSakura() {
+    sakuraInterval = setInterval(createSakura, 300);
+  }
+
+  function stopSakura() {
+    clearInterval(sakuraInterval);
+    document.getElementById('sakuraContainer').innerHTML = '';
+  }
+
+  function createSakura() {
+    const container = document.getElementById('sakuraContainer');
+    const sakura = document.createElement('div');
+    sakura.className = 'sakura';
+
+    sakura.style.left = Math.random() * 100 + 'vw';
+    sakura.style.animationDuration = (Math.random() * 3 + 4) + 's';
+    sakura.style.opacity = Math.random() * 0.5 + 0.5;
+
+    container.appendChild(sakura);
+
+    setTimeout(() => {
+      sakura.remove();
+    }, 7000);
+  }
+</script>
+</body>
+</html>
